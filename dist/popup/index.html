@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IceBarPlus</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { width: 800px; height: 600px; background: #111827; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #1f2937; border-bottom: 1px solid #374151; }
+    .logo { display: flex; align-items: center; gap: 8px; }
+    .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
+    .logo-text h1 { font-size: 14px; }
+    .logo-text p { font-size: 11px; color: #9ca3af; }
+    .header-actions { display: flex; gap: 8px; }
+    .btn-icon { background: none; border: none; color: #9ca3af; cursor: pointer; padding: 4px; font-size: 16px; }
+    .toolbar { display: flex; background: #1f2937; border-bottom: 1px solid #374151; overflow-x: auto; }
+    .toolbar-btn { padding: 10px 14px; background: none; border: none; color: #9ca3af; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; transition: all 0.2s; }
+    .toolbar-btn:hover { background: #374151; color: #fff; }
+    .toolbar-btn.active { background: #3b82f6; color: #fff; }
+    .content { flex: 1; padding: 16px; overflow: auto; background: #111827; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .form-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .form-row select, .form-row input { padding: 8px 12px; background: #1f2937; border: 1px solid #374151; border-radius: 6px; color: #fff; font-size: 12px; }
+    .form-row input { flex: 1; }
+    .btn-primary { padding: 8px 16px; background: #3b82f6; border: none; border-radius: 6px; color: #fff; cursor: pointer; font-size: 12px; }
+    .btn-primary:hover { background: #2563eb; }
+    textarea { width: 100%; padding: 8px 12px; background: #1f2937; border: 1px solid #374151; border-radius: 6px; color: #fff; font-size: 12px; resize: none; height: 80px; font-family: monospace; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .response-area { margin-top: 16px; padding: 12px; background: #1f2937; border-radius: 6px; max-height: 200px; overflow: auto; }
+    .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block; margin-right: 8px; }
+    .status-success { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .status-error { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    pre { font-size: 11px; white-space: pre-wrap; word-break: break-all; color: #d1d5db; }
+    .test-result { padding: 12px; border-radius: 6px; margin-top: 12px; }
+    .test-vulnerable { background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; }
+    .test-safe { background: rgba(34, 197, 94, 0.1); border: 1px solid #22c55e; }
+    .badge { padding: 2px 6px; border-radius: 4px; font-size: 10px; }
+    .badge-present { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .badge-missing { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .list-item { padding: 8px; background: #1f2937; border-radius: 4px; margin-bottom: 4px; font-size: 11px; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">IB</div>
+      <div class="logo-text">
+        <h1>IceBarPlus</h1>
+        <p>安全测试工具</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="theme-btn" class="btn-icon" title="切换主题">🌓</button>
+      <button id="settings-btn" class="btn-icon" title="设置">⚙️</button>
+    </div>
+  </header>
+
+  <nav class="toolbar">
+    <button id="tab-request-btn" class="toolbar-btn active">🔌 HTTP请求</button>
+    <button id="tab-sql-btn" class="toolbar-btn">💉 SQL注入</button>
+    <button id="tab-xss-btn" class="toolbar-btn">⚡ XSS测试</button>
+    <button id="tab-csrf-btn" class="toolbar-btn">🔒 CSRF</button>
+    <button id="tab-replay-btn" class="toolbar-btn">🔄 重放</button>
+    <button id="tab-headers-btn" class="toolbar-btn">📋 响应头</button>
+    <button id="tab-proxy-btn" class="toolbar-btn">🔗 代理设置</button>
+  </nav>
+
+  <main class="content">
+    <div id="tab-request" class="tab-content active">
+      <div class="form-row">
+        <select id="req-method">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="DELETE">DELETE</option>
+          <option value="PATCH">PATCH</option>
+          <option value="OPTIONS">OPTIONS</option>
+        </select>
+        <input type="text" id="req-url" placeholder="输入URL...">
+        <button id="send-btn" class="btn-primary">发送</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">请求头</label>
+          <textarea id="req-headers" placeholder="Content-Type: application/json"></textarea>
+        </div>
+        <div>
+          <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">请求体</label>
+          <textarea id="req-body" placeholder="请求体内容..."></textarea>
+        </div>
+      </div>
+      <div id="req-response" class="response-area" style="display: none;"></div>
+    </div>
+
+    <div id="tab-sql" class="tab-content">
+      <div class="form-row">
+        <input type="text" id="sql-url" placeholder="输入带参数的URL...">
+        <button id="sql-test-btn" class="btn-primary">测试SQL注入</button>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">选择字典</label>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <select id="sql-dictionary" style="flex: 1; padding: 8px 12px; background: #1f2937; border: 1px solid #374151; border-radius: 6px; color: #fff; font-size: 12px;">
+            <option value="basic">基础字典 (15个payload)</option>
+            <option value="advanced">高级字典 (30个payload)</option>
+            <option value="custom">自定义字典</option>
+          </select>
+          <input type="file" id="sql-file-upload" accept=".txt" style="display: none;">
+          <button id="sql-upload-btn" class="btn-primary" style="background: #6b7280;">上传字典</button>
+        </div>
+      </div>
+      <div id="sql-custom-dict" style="display: none; margin-bottom: 12px;">
+        <textarea id="sql-custom-payloads" placeholder="每行一个payload，例如：&#10;' OR '1'='1&#10;' OR 1=1--" style="height: 120px;"></textarea>
+      </div>
+      <div id="sql-result"></div>
+    </div>
+
+    <div id="tab-xss" class="tab-content">
+      <div>
+        <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">Payload</label>
+        <textarea id="xss-payload" placeholder="输入XSS payload..."></textarea>
+      </div>
+      <div id="xss-presets" style="display: flex; gap: 8px; margin: 12px 0;"></div>
+      <button id="xss-test-btn" class="btn-primary" style="background: #eab308; color: #111; width: 100%;">测试XSS</button>
+      <div id="xss-result"></div>
+    </div>
+
+    <div id="tab-csrf" class="tab-content">
+      <button id="csrf-refresh-btn" class="btn-primary" style="margin-bottom: 12px;">刷新令牌</button>
+      <div id="csrf-result"></div>
+    </div>
+
+    <div id="tab-replay" class="tab-content">
+      <div style="text-align: center; color: #6b7280; padding: 40px;">
+        <div style="font-size: 48px; margin-bottom: 16px;">📝</div>
+        <p>请求历史将显示在这里</p>
+        <p style="font-size: 12px; color: #4b5563;">使用HTTP请求标签发送请求</p>
+      </div>
+    </div>
+
+    <div id="tab-headers" class="tab-content">
+      <h3 style="font-size: 14px; margin-bottom: 8px;">安全响应头</h3>
+      <div id="sec-headers"></div>
+      <h3 style="font-size: 14px; margin-top: 16px; margin-bottom: 8px;">所有响应头</h3>
+      <div id="all-headers"></div>
+    </div>
+
+    <div id="tab-proxy" class="tab-content">
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">代理模式</label>
+        <select id="proxy-mode" style="width: 100%; padding: 8px 12px; background: #1f2937; border: 1px solid #374151; border-radius: 6px; color: #fff; font-size: 12px;">
+          <option value="direct">直连模式</option>
+          <option value="system">使用系统代理</option>
+          <option value="manual">手动配置代理</option>
+          <option value="pac">PAC脚本</option>
+        </select>
+      </div>
+
+      <div id="proxy-manual-settings" style="display: none; margin-bottom: 12px;">
+        <div class="grid-2">
+          <div>
+            <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">HTTP代理</label>
+            <input type="text" id="proxy-http" placeholder="127.0.0.1:8080">
+          </div>
+          <div>
+            <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">HTTPS代理</label>
+            <input type="text" id="proxy-https" placeholder="127.0.0.1:8080">
+          </div>
+        </div>
+        <div style="margin-top: 8px;">
+          <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">SOCKS代理</label>
+          <input type="text" id="proxy-socks" placeholder="127.0.0.1:1080">
+        </div>
+        <div style="margin-top: 8px;">
+          <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">绕过代理的地址</label>
+          <input type="text" id="proxy-bypass" placeholder="localhost, 127.0.0.1">
+        </div>
+      </div>
+
+      <div id="proxy-pac-settings" style="display: none; margin-bottom: 12px;">
+        <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">PAC脚本地址</label>
+        <input type="text" id="proxy-pac-url" placeholder="https://example.com/proxy.pac" style="width: 100%;">
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <h3 style="font-size: 14px; margin-bottom: 8px;">快速切换</h3>
+        <div style="display: flex; flex-wrap: gap: 8px; gap: 8px;">
+          <button id="proxy-btn-http" class="btn-primary" style="background: #8b5cf6;">HTTP代理</button>
+          <button id="proxy-btn-https" class="btn-primary" style="background: #ec4899;">HTTPS代理</button>
+          <button id="proxy-btn-socks" class="btn-primary" style="background: #f97316;">SOCKS代理</button>
+          <button id="proxy-btn-direct" class="btn-primary">直连模式</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <h3 style="font-size: 14px; margin-bottom: 8px;">安全测试工具</h3>
+        <div style="display: flex; flex-wrap: gap: 8px;">
+          <button id="proxy-btn-burp" class="btn-primary" style="background: linear-gradient(135deg, #8B0000, #A52A2A); border: 2px solid #CD5C5C; font-weight: bold;">🐙 Burp Suite</button>
+          <button id="proxy-btn-zap" class="btn-primary" style="background: linear-gradient(135deg, #2EA043, #3FB950); border: 2px solid #4ADE80;">⚡ OWASP ZAP</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <h3 style="font-size: 14px; margin-bottom: 8px;">预设代理列表</h3>
+        <select id="proxy-presets" style="width: 100%; padding: 8px 12px; background: #1f2937; border: 1px solid #374151; border-radius: 6px; color: #fff; font-size: 12px;">
+          <option value="">选择预设...</option>
+          <option value="burp">Burp Suite (127.0.0.1:8080)</option>
+          <option value="fiddler">Fiddler (127.0.0.1:8888)</option>
+          <option value="charles">Charles (127.0.0.1:8888)</option>
+          <option value="zaproxy">ZAP (127.0.0.1:8080)</option>
+        </select>
+      </div>
+
+      <div style="display: flex; gap: 8px;">
+        <button id="proxy-apply-btn" class="btn-primary" style="flex: 1;">应用设置</button>
+        <button id="proxy-reset-btn" class="btn-primary" style="background: #6b7280;">重置</button>
+      </div>
+
+      <div id="proxy-status" style="margin-top: 16px; padding: 12px; background: #1f2937; border-radius: 6px; display: none;">
+        <div style="font-size: 12px; color: #9ca3af;">当前状态: <span id="proxy-status-text" style="color: #4ade80;">已应用</span></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
