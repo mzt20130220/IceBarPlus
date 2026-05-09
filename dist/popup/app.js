@@ -65,6 +65,84 @@ const SQL_PAYLOADS_ADVANCED = [
   "' OR EXISTS(SELECT * FROM users)--"
 ];
 
+let currentTheme = 'dark';
+let displayMode = 'fixed';
+
+function getCurrentTheme() {
+  const saved = localStorage.getItem('icebarplus-theme');
+  return saved === 'light' ? 'light' : 'dark';
+}
+
+function getDisplayMode() {
+  const saved = localStorage.getItem('icebarplus-display');
+  return saved || 'fixed';
+}
+
+function applyDisplayMode(mode) {
+  const body = document.body;
+  if (mode === 'fixed') {
+    body.style.position = 'static';
+    body.style.maxWidth = '600px';
+    body.style.minWidth = '500px';
+    body.style.margin = '0';
+    body.style.borderRadius = '0';
+    body.style.boxShadow = 'none';
+    body.style.minHeight = '500px';
+  } else {
+    body.style.position = 'static';
+    body.style.maxWidth = '400px';
+    body.style.minWidth = '360px';
+    body.style.margin = '0';
+    body.style.borderRadius = '16px';
+    body.style.boxShadow = '0 10px 40px rgba(0,0,0,0.3)';
+    body.style.minHeight = '400px';
+  }
+}
+
+function exportConfig() {
+  const config = {
+    theme: localStorage.getItem('icebarplus-theme') || 'dark',
+    display: localStorage.getItem('icebarplus-display') || 'fixed',
+    proxy: localStorage.getItem('icebarplus-proxy') || '{}'
+  };
+  const dataStr = JSON.stringify(config, null, 2);
+  const blob = new Blob([dataStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'icebarplus-config.json';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+function importConfig() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const config = JSON.parse(event.target.result);
+          if (config.theme) localStorage.setItem('icebarplus-theme', config.theme);
+          if (config.display) localStorage.setItem('icebarplus-display', config.display);
+          if (config.proxy) localStorage.setItem('icebarplus-proxy', config.proxy);
+          alert('配置导入成功！');
+          window.location.reload();
+        } catch {
+          alert('无效的配置文件！');
+        }
+      };
+      reader.readAsText(file);
+    }
+  };
+  input.click();
+}
+
 function showTab(tabId) {
   document.querySelectorAll('.toolbar-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
@@ -73,11 +151,143 @@ function showTab(tabId) {
 }
 
 function toggleTheme() {
-  document.body.classList.toggle('light-mode');
+  const body = document.body;
+  const isLight = body.classList.toggle('light-mode');
+  
+  localStorage.setItem('icebarplus-theme', isLight ? 'light' : 'dark');
+  
+  const themeBtn = document.getElementById('theme-btn');
+  themeBtn.textContent = isLight ? '🌙' : '🌓';
+  
+  body.style.opacity = '0.8';
+  setTimeout(() => {
+    body.style.opacity = '1';
+  }, 100);
+}
+
+function loadSavedTheme() {
+  const saved = localStorage.getItem('icebarplus-theme');
+  const themeBtn = document.getElementById('theme-btn');
+  
+  if (saved === 'light') {
+    document.body.classList.add('light-mode');
+    themeBtn.textContent = '🌙';
+  } else {
+    themeBtn.textContent = '🌓';
+  }
 }
 
 function openSettings() {
-  alert('设置面板\n\n主题: 深色\n显示: 固定\n模块: 全部启用');
+  currentTheme = getCurrentTheme();
+  
+  const settingsPanel = document.createElement('div');
+  settingsPanel.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 1000;';
+  
+  const panel = document.createElement('div');
+  panel.style.cssText = 'background: var(--bg-secondary); border-radius: 16px; padding: 24px; width: 90%; max-width: 400px; max-height: 80vh; overflow-y: auto;';
+  
+  panel.innerHTML = `
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h2 style="font-size: 18px; font-weight: bold;">⚙️ 设置</h2>
+      <button id="close-settings" style="background: none; border: none; font-size: 20px; cursor: pointer; padding: 4px;">✕</button>
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+      <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 12px;">🎨 主题</h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+        <button id="theme-dark" class="settings-btn" style="padding: 8px; border: none; border-radius: 8px; cursor: pointer;">🌙 深色</button>
+        <button id="theme-light" class="settings-btn" style="padding: 8px; border: none; border-radius: 8px; cursor: pointer;">☀️ 浅色</button>
+        <button id="theme-system" class="settings-btn" style="padding: 8px; border: none; border-radius: 8px; cursor: pointer;">🔄 系统</button>
+      </div>
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+      <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 12px;">🖼️ 显示模式</h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <button id="display-fixed" class="settings-btn" style="padding: 8px; border: none; border-radius: 8px; cursor: pointer;">📌 固定</button>
+        <button id="display-floating" class="settings-btn" style="padding: 8px; border: none; border-radius: 8px; cursor: pointer;">🎯 浮动</button>
+      </div>
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+      <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 12px;">🔌 模块管理</h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <label style="font-size: 12px;"><input type="checkbox" checked> HTTP请求</label>
+        <label style="font-size: 12px;"><input type="checkbox" checked> SQL注入</label>
+        <label style="font-size: 12px;"><input type="checkbox" checked> XSS测试</label>
+        <label style="font-size: 12px;"><input type="checkbox" checked> CSRF</label>
+        <label style="font-size: 12px;"><input type="checkbox" checked> 请求重放</label>
+        <label style="font-size: 12px;"><input type="checkbox" checked> 响应头</label>
+      </div>
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+      <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 12px;">📁 配置管理</h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <button id="export-config" style="padding: 8px; border: none; border-radius: 8px; cursor: pointer;">📥 导出配置</button>
+        <button id="import-config" style="padding: 8px; border: none; border-radius: 8px; cursor: pointer;">📤 导入配置</button>
+      </div>
+    </div>
+    
+    <button id="reset-settings" style="width: 100%; padding: 10px; background: var(--danger); color: white; border: none; border-radius: 8px; cursor: pointer;">
+      🔄 重置为默认值
+    </button>
+  `;
+  
+  settingsPanel.appendChild(panel);
+  document.body.appendChild(settingsPanel);
+  
+  document.getElementById('close-settings').addEventListener('click', () => settingsPanel.remove());
+  
+  const darkBtn = document.getElementById('theme-dark');
+  const lightBtn = document.getElementById('theme-light');
+  const systemBtn = document.getElementById('theme-system');
+  
+  const fixedBtn = document.getElementById('display-fixed');
+  const floatingBtn = document.getElementById('display-floating');
+  
+  if (currentTheme === 'dark') darkBtn.style.background = 'var(--accent)';
+  else if (currentTheme === 'light') lightBtn.style.background = 'var(--accent)';
+  else systemBtn.style.background = 'var(--accent)';
+  
+  if (displayMode === 'fixed') fixedBtn.style.background = 'var(--accent)';
+  else floatingBtn.style.background = 'var(--accent)';
+  
+  darkBtn.addEventListener('click', () => { toggleTheme(); settingsPanel.remove(); });
+  lightBtn.addEventListener('click', () => { toggleTheme(); settingsPanel.remove(); });
+  systemBtn.addEventListener('click', () => { toggleTheme(); settingsPanel.remove(); });
+  
+  fixedBtn.addEventListener('click', () => {
+    displayMode = 'fixed';
+    fixedBtn.style.background = 'var(--accent)';
+    floatingBtn.style.background = '';
+    localStorage.setItem('icebarplus-display', 'fixed');
+    applyDisplayMode('fixed');
+  });
+  
+  floatingBtn.addEventListener('click', () => {
+    displayMode = 'floating';
+    floatingBtn.style.background = 'var(--accent)';
+    fixedBtn.style.background = '';
+    localStorage.setItem('icebarplus-display', 'floating');
+    applyDisplayMode('floating');
+  });
+  
+  document.getElementById('export-config').addEventListener('click', exportConfig);
+  document.getElementById('import-config').addEventListener('click', importConfig);
+  
+  document.getElementById('reset-settings').addEventListener('click', () => {
+    if (confirm('确定要重置所有设置吗？')) {
+      chrome.storage.local.clear();
+      localStorage.removeItem('icebarplus-theme');
+      settingsPanel.remove();
+      window.location.reload();
+    }
+  });
+  
+  settingsPanel.addEventListener('click', (e) => {
+    if (e.target === settingsPanel) settingsPanel.remove();
+  });
 }
 
 async function sendRequest() {
@@ -226,21 +436,25 @@ async function loadHeaders() {
   try {
     const response = await fetch(window.location.href, { method: 'HEAD' });
     const headers = {};
-    response.headers.forEach((v, k) => headers[k] = v);
+    response.headers.forEach((v, k) => headers[k.toLowerCase()] = v);
     
-    secDiv.innerHTML = SECURITY_HEADERS.map(h => `
-      <div style="display: flex; justify-content: space-between; padding: 8px; background: #1f2937; border-radius: 4px; margin-bottom: 4px; font-size: 12px;">
-        ${h} <span class="badge ${headers[h] ? 'badge-present' : 'badge-missing'}">${headers[h] ? '✓' : '✗'}</span>
-      </div>
-    `).join('');
+    secDiv.innerHTML = SECURITY_HEADERS.map(h => {
+      const lowerH = h.toLowerCase();
+      const isPresent = headers[lowerH] !== undefined;
+      return `
+        <div style="display: flex; justify-content: space-between; padding: 8px; background: var(--bg-secondary); border-radius: 4px; margin-bottom: 4px; font-size: 12px;">
+          ${h} <span class="badge ${isPresent ? 'badge-present' : 'badge-missing'}">${isPresent ? '✓' : '✗'}</span>
+        </div>
+      `;
+    }).join('');
 
     allDiv.innerHTML = Object.entries(headers).map(([k, v]) => `
-      <div class="list-item" style="border-bottom: 1px solid #374151;">
+      <div class="list-item">
         <span style="color: #60a5fa;">${k}:</span> ${v}
       </div>
     `).join('');
   } catch {
-    secDiv.innerHTML = '<div style="color: #6b7280;">无法加载响应头</div>';
+    secDiv.innerHTML = '<div style="color: var(--text-secondary);">无法加载响应头</div>';
   }
 }
 
@@ -383,6 +597,7 @@ function loadSavedProxySettings() {
 }
 
 function initEventListeners() {
+  document.getElementById('tab-intro-btn').addEventListener('click', () => showTab('intro'));
   document.getElementById('tab-request-btn').addEventListener('click', () => showTab('request'));
   document.getElementById('tab-sql-btn').addEventListener('click', () => showTab('sql'));
   document.getElementById('tab-xss-btn').addEventListener('click', () => showTab('xss'));
@@ -419,4 +634,8 @@ document.addEventListener('DOMContentLoaded', () => {
   refreshCSRF();
   loadHeaders();
   loadSavedProxySettings();
+  loadSavedTheme();
+  
+  displayMode = getDisplayMode();
+  applyDisplayMode(displayMode);
 });

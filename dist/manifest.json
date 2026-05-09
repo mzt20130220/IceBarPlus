@@ -8,12 +8,6 @@
   "background": {"service_worker": "background/index.js"},
   "content_scripts": [{"matches": ["<all_urls>"], "js": ["content/index.js"], "run_at": "document_start"}],
   "action": {"default_popup": "popup/index.html", "default_title": "IceBarPlus"},
-  "commands": {
-    "toggle-popup": {"suggested_key": {"default": "Ctrl+Shift+I"}, "description": "Toggle IceBarPlus popup"},
-    "send-request": {"suggested_key": {"default": "Ctrl+Shift+S"}, "description": "Send HTTP request"},
-    "toggle-theme": {"suggested_key": {"default": "Ctrl+Shift+T"}, "description": "Toggle dark/light theme"},
-    "export-config": {"suggested_key": {"default": "Ctrl+Shift+E"}, "description": "Export configuration"}
-  },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline';"
   }

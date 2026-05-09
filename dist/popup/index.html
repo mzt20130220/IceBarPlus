@@ -6,40 +6,294 @@
   <title>IceBarPlus</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { width: 800px; height: 600px; background: #111827; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
-    .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #1f2937; border-bottom: 1px solid #374151; }
+    :root {
+      --bg-primary: #111827;
+      --bg-secondary: #1f2937;
+      --bg-tertiary: #374151;
+      --text-primary: #ffffff;
+      --text-secondary: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --transition-fast: 0.15s ease;
+      --transition-normal: 0.3s ease;
+      --transition-slow: 0.5s ease;
+    }
+    .light-mode {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f3f4f6;
+      --bg-tertiary: #e5e7eb;
+      --text-primary: #111827;
+      --text-secondary: #6b7280;
+    }
+    body { 
+      min-width: 360px; 
+      max-width: 600px; 
+      min-height: 400px; 
+      max-height: 600px; 
+      width: auto; 
+      height: auto; 
+      background: var(--bg-primary); 
+      color: var(--text-primary); 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+      display: flex; 
+      flex-direction: column; 
+      overflow: hidden;
+      transition: background var(--transition-normal), color var(--transition-normal);
+    }
+    .header { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      padding: 12px 16px; 
+      background: var(--bg-secondary); 
+      border-bottom: 1px solid var(--bg-tertiary);
+      transition: background var(--transition-normal), border-color var(--transition-normal);
+    }
     .logo { display: flex; align-items: center; gap: 8px; }
-    .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
+    .logo-icon { 
+      width: 32px; 
+      height: 32px; 
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6); 
+      border-radius: 8px; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      font-weight: bold; 
+      font-size: 14px;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .logo-icon:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
     .logo-text h1 { font-size: 14px; }
-    .logo-text p { font-size: 11px; color: #9ca3af; }
+    .logo-text p { font-size: 11px; color: var(--text-secondary); }
     .header-actions { display: flex; gap: 8px; }
-    .btn-icon { background: none; border: none; color: #9ca3af; cursor: pointer; padding: 4px; font-size: 16px; }
-    .toolbar { display: flex; background: #1f2937; border-bottom: 1px solid #374151; overflow-x: auto; }
-    .toolbar-btn { padding: 10px 14px; background: none; border: none; color: #9ca3af; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; transition: all 0.2s; }
-    .toolbar-btn:hover { background: #374151; color: #fff; }
-    .toolbar-btn.active { background: #3b82f6; color: #fff; }
-    .content { flex: 1; padding: 16px; overflow: auto; background: #111827; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
+    .btn-icon { 
+      background: none; 
+      border: none; 
+      color: var(--text-secondary); 
+      cursor: pointer; 
+      padding: 6px; 
+      font-size: 18px; 
+      border-radius: 6px;
+      transition: all var(--transition-fast);
+    }
+    .btn-icon:hover { 
+      background: var(--bg-tertiary); 
+      color: var(--text-primary);
+      transform: scale(1.1);
+    }
+    .toolbar { 
+      display: flex; 
+      background: var(--bg-secondary); 
+      border-bottom: 1px solid var(--bg-tertiary); 
+      overflow-x: auto; 
+      overflow-y: hidden;
+      white-space: nowrap;
+      scrollbar-width: thin;
+      scrollbar-color: var(--bg-tertiary) transparent;
+      transition: background var(--transition-normal), border-color var(--transition-normal);
+    }
+    .toolbar::-webkit-scrollbar {
+      height: 4px;
+    }
+    .toolbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .toolbar::-webkit-scrollbar-thumb {
+      background: var(--bg-tertiary);
+      border-radius: 2px;
+    }
+    .toolbar-btn { 
+      padding: 10px 14px; 
+      background: none; 
+      border: none; 
+      color: var(--text-secondary); 
+      cursor: pointer; 
+      display: flex; 
+      align-items: center; 
+      gap: 6px; 
+      font-size: 12px; 
+      white-space: nowrap; 
+      transition: all var(--transition-fast);
+      position: relative;
+    }
+    .toolbar-btn:hover { 
+      background: var(--bg-tertiary); 
+      color: var(--text-primary); 
+    }
+    .toolbar-btn.active { 
+      background: var(--accent); 
+      color: #fff; 
+    }
+    .toolbar-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 2px;
+    }
+    .content { 
+      flex: 1; 
+      padding: 16px; 
+      overflow: auto; 
+      background: var(--bg-primary);
+      transition: background var(--transition-normal);
+    }
+    .tab-content { 
+      display: none; 
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--transition-normal), transform var(--transition-normal);
+    }
+    .tab-content.active { 
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
     .form-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .form-row select, .form-row input { padding: 8px 12px; background: #1f2937; border: 1px solid #374151; border-radius: 6px; color: #fff; font-size: 12px; }
+    .form-row select, .form-row input { 
+      padding: 8px 12px; 
+      background: var(--bg-secondary); 
+      border: 1px solid var(--bg-tertiary); 
+      border-radius: 6px; 
+      color: var(--text-primary); 
+      font-size: 12px;
+      transition: all var(--transition-fast);
+    }
+    .form-row select:focus, .form-row input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
     .form-row input { flex: 1; }
-    .btn-primary { padding: 8px 16px; background: #3b82f6; border: none; border-radius: 6px; color: #fff; cursor: pointer; font-size: 12px; }
-    .btn-primary:hover { background: #2563eb; }
-    textarea { width: 100%; padding: 8px 12px; background: #1f2937; border: 1px solid #374151; border-radius: 6px; color: #fff; font-size: 12px; resize: none; height: 80px; font-family: monospace; }
+    .btn-primary { 
+      padding: 8px 16px; 
+      background: var(--accent); 
+      border: none; 
+      border-radius: 6px; 
+      color: #fff; 
+      cursor: pointer; 
+      font-size: 12px;
+      transition: all var(--transition-fast);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left var(--transition-slow);
+    }
+    .btn-primary:hover { 
+      background: var(--accent-hover); 
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    .btn-primary:hover::before {
+      left: 100%;
+    }
+    textarea { 
+      width: 100%; 
+      padding: 8px 12px; 
+      background: var(--bg-secondary); 
+      border: 1px solid var(--bg-tertiary); 
+      border-radius: 6px; 
+      color: var(--text-primary); 
+      font-size: 12px; 
+      resize: none; 
+      height: 80px; 
+      font-family: monospace;
+      transition: all var(--transition-fast);
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .response-area { margin-top: 16px; padding: 12px; background: #1f2937; border-radius: 6px; max-height: 200px; overflow: auto; }
-    .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block; margin-right: 8px; }
+    .response-area { 
+      margin-top: 16px; 
+      padding: 12px; 
+      background: var(--bg-secondary); 
+      border-radius: 6px; 
+      max-height: 200px; 
+      overflow: auto;
+      transition: background var(--transition-normal);
+    }
+    .status-badge { 
+      padding: 4px 8px; 
+      border-radius: 4px; 
+      font-size: 12px; 
+      font-weight: bold; 
+      display: inline-block; 
+      margin-right: 8px;
+      animation: badgeFadeIn 0.3s ease;
+    }
+    @keyframes badgeFadeIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
     .status-success { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
     .status-error { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-    pre { font-size: 11px; white-space: pre-wrap; word-break: break-all; color: #d1d5db; }
-    .test-result { padding: 12px; border-radius: 6px; margin-top: 12px; }
+    pre { font-size: 11px; white-space: pre-wrap; word-break: break-all; color: var(--text-secondary); }
+    .test-result { 
+      padding: 12px; 
+      border-radius: 6px; 
+      margin-top: 12px;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .test-vulnerable { background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; }
     .test-safe { background: rgba(34, 197, 94, 0.1); border: 1px solid #22c55e; }
     .badge { padding: 2px 6px; border-radius: 4px; font-size: 10px; }
     .badge-present { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
     .badge-missing { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-    .list-item { padding: 8px; background: #1f2937; border-radius: 4px; margin-bottom: 4px; font-size: 11px; font-family: monospace; }
+    .list-item { 
+      padding: 8px; 
+      background: var(--bg-secondary); 
+      border-radius: 4px; 
+      margin-bottom: 4px; 
+      font-size: 11px; 
+      font-family: monospace;
+      transition: background var(--transition-normal);
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .slide-up {
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pulse {
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
   </style>
 </head>
 <body>
@@ -58,7 +312,8 @@
   </header>
 
   <nav class="toolbar">
-    <button id="tab-request-btn" class="toolbar-btn active">🔌 HTTP请求</button>
+    <button id="tab-intro-btn" class="toolbar-btn active">🏠 首页</button>
+    <button id="tab-request-btn" class="toolbar-btn">🔌 HTTP请求</button>
     <button id="tab-sql-btn" class="toolbar-btn">💉 SQL注入</button>
     <button id="tab-xss-btn" class="toolbar-btn">⚡ XSS测试</button>
     <button id="tab-csrf-btn" class="toolbar-btn">🔒 CSRF</button>
@@ -68,7 +323,68 @@
   </nav>
 
   <main class="content">
-    <div id="tab-request" class="tab-content active">
+    <div id="tab-intro" class="tab-content active">
+      <div style="text-align: center; padding: 20px;">
+        <div style="display: inline-block; width: 80px; height: 80px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; color: white; box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4); margin-bottom: 20px;">IB</div>
+        <h1 style="font-size: 24px; margin-bottom: 8px;">IceBarPlus</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">安全测试工具 v1.0.0</p>
+      </div>
+
+      <div style="max-width: 600px; margin: 0 auto;">
+        <div style="background: var(--bg-secondary); border-radius: 12px; padding: 20px; margin-bottom: 16px;">
+          <h3 style="font-size: 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">📝 关于工具</h3>
+          <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+            IceBarPlus 是一款基于 Manifest V3 构建的强大安全测试工具，专为安全专业人员和开发人员设计。提供全面的 Web 应用安全测试功能，帮助您发现和分析常见漏洞。
+          </p>
+        </div>
+
+        <div style="background: var(--bg-secondary); border-radius: 12px; padding: 20px; margin-bottom: 16px;">
+          <h3 style="font-size: 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">✨ 核心功能</h3>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div style="background: var(--bg-primary); padding: 12px; border-radius: 8px;">
+              <div style="font-size: 20px; margin-bottom: 4px;">🔌</div>
+              <div style="font-size: 12px; font-weight: bold;">HTTP请求测试</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">自定义headers和body</div>
+            </div>
+            <div style="background: var(--bg-primary); padding: 12px; border-radius: 8px;">
+              <div style="font-size: 20px; margin-bottom: 4px;">💉</div>
+              <div style="font-size: 12px; font-weight: bold;">SQL注入检测</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">多payload测试</div>
+            </div>
+            <div style="background: var(--bg-primary); padding: 12px; border-radius: 8px;">
+              <div style="font-size: 20px; margin-bottom: 4px;">⚡</div>
+              <div style="font-size: 12px; font-weight: bold;">XSS漏洞测试</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">预设payload库</div>
+            </div>
+            <div style="background: var(--bg-primary); padding: 12px; border-radius: 8px;">
+              <div style="font-size: 20px; margin-bottom: 4px;">🔒</div>
+              <div style="font-size: 12px; font-weight: bold;">CSRF令牌分析</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">自动提取评估</div>
+            </div>
+            <div style="background: var(--bg-primary); padding: 12px; border-radius: 8px;">
+              <div style="font-size: 20px; margin-bottom: 4px;">🔄</div>
+              <div style="font-size: 12px; font-weight: bold;">请求重放</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">历史记录管理</div>
+            </div>
+            <div style="background: var(--bg-primary); padding: 12px; border-radius: 8px;">
+              <div style="font-size: 20px; margin-bottom: 4px;">🔗</div>
+              <div style="font-size: 12px; font-weight: bold;">代理设置</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">Burp/ZAP支持</div>
+            </div>
+          </div>
+        </div>
+
+
+
+        <div style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1)); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 12px; padding: 16px; text-align: center;">
+          <p style="font-size: 12px; color: var(--text-secondary);">
+            🔒 安全提示：仅在您拥有测试许可的网站上使用此工具
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-request" class="tab-content">
       <div class="form-row">
         <select id="req-method">
           <option value="GET">GET</option>
@@ -83,11 +399,11 @@
       </div>
       <div class="grid-2">
         <div>
-          <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">请求头</label>
+          <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">请求头</label>
           <textarea id="req-headers" placeholder="Content-Type: application/json"></textarea>
         </div>
         <div>
-          <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">请求体</label>
+          <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">请求体</label>
           <textarea id="req-body" placeholder="请求体内容..."></textarea>
         </div>
       </div>
@@ -100,15 +416,15 @@
         <button id="sql-test-btn" class="btn-primary">测试SQL注入</button>
       </div>
       <div style="margin-bottom: 12px;">
-        <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">选择字典</label>
+        <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">选择字典</label>
         <div style="display: flex; gap: 8px; align-items: center;">
-          <select id="sql-dictionary" style="flex: 1; padding: 8px 12px; background: #1f2937; border: 1px solid #374151; border-radius: 6px; color: #fff; font-size: 12px;">
+          <select id="sql-dictionary" style="flex: 1; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--bg-tertiary); border-radius: 6px; color: var(--text-primary); font-size: 12px;">
             <option value="basic">基础字典 (15个payload)</option>
             <option value="advanced">高级字典 (30个payload)</option>
             <option value="custom">自定义字典</option>
           </select>
           <input type="file" id="sql-file-upload" accept=".txt" style="display: none;">
-          <button id="sql-upload-btn" class="btn-primary" style="background: #6b7280;">上传字典</button>
+          <button id="sql-upload-btn" class="btn-primary" style="background: var(--bg-tertiary);">上传字典</button>
         </div>
       </div>
       <div id="sql-custom-dict" style="display: none; margin-bottom: 12px;">
@@ -119,7 +435,7 @@
 
     <div id="tab-xss" class="tab-content">
       <div>
-        <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">Payload</label>
+        <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Payload</label>
         <textarea id="xss-payload" placeholder="输入XSS payload..."></textarea>
       </div>
       <div id="xss-presets" style="display: flex; gap: 8px; margin: 12px 0;"></div>
@@ -133,10 +449,10 @@
     </div>
 
     <div id="tab-replay" class="tab-content">
-      <div style="text-align: center; color: #6b7280; padding: 40px;">
+      <div style="text-align: center; color: var(--text-secondary); padding: 40px;">
         <div style="font-size: 48px; margin-bottom: 16px;">📝</div>
         <p>请求历史将显示在这里</p>
-        <p style="font-size: 12px; color: #4b5563;">使用HTTP请求标签发送请求</p>
+        <p style="font-size: 12px; color: var(--text-secondary);">使用HTTP请求标签发送请求</p>
       </div>
     </div>
 
@@ -149,8 +465,8 @@
 
     <div id="tab-proxy" class="tab-content">
       <div style="margin-bottom: 12px;">
-        <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">代理模式</label>
-        <select id="proxy-mode" style="width: 100%; padding: 8px 12px; background: #1f2937; border: 1px solid #374151; border-radius: 6px; color: #fff; font-size: 12px;">
+        <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">代理模式</label>
+        <select id="proxy-mode" style="width: 100%; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--bg-tertiary); border-radius: 6px; color: var(--text-primary); font-size: 12px;">
           <option value="direct">直连模式</option>
           <option value="system">使用系统代理</option>
           <option value="manual">手动配置代理</option>
@@ -161,26 +477,26 @@
       <div id="proxy-manual-settings" style="display: none; margin-bottom: 12px;">
         <div class="grid-2">
           <div>
-            <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">HTTP代理</label>
+            <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">HTTP代理</label>
             <input type="text" id="proxy-http" placeholder="127.0.0.1:8080">
           </div>
           <div>
-            <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">HTTPS代理</label>
+            <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">HTTPS代理</label>
             <input type="text" id="proxy-https" placeholder="127.0.0.1:8080">
           </div>
         </div>
         <div style="margin-top: 8px;">
-          <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">SOCKS代理</label>
+          <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">SOCKS代理</label>
           <input type="text" id="proxy-socks" placeholder="127.0.0.1:1080">
         </div>
         <div style="margin-top: 8px;">
-          <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">绕过代理的地址</label>
+          <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">绕过代理的地址</label>
           <input type="text" id="proxy-bypass" placeholder="localhost, 127.0.0.1">
         </div>
       </div>
 
       <div id="proxy-pac-settings" style="display: none; margin-bottom: 12px;">
-        <label style="font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px;">PAC脚本地址</label>
+        <label style="font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px;">PAC脚本地址</label>
         <input type="text" id="proxy-pac-url" placeholder="https://example.com/proxy.pac" style="width: 100%;">
       </div>
 
@@ -204,7 +520,7 @@
 
       <div style="margin-bottom: 12px;">
         <h3 style="font-size: 14px; margin-bottom: 8px;">预设代理列表</h3>
-        <select id="proxy-presets" style="width: 100%; padding: 8px 12px; background: #1f2937; border: 1px solid #374151; border-radius: 6px; color: #fff; font-size: 12px;">
+        <select id="proxy-presets" style="width: 100%; padding: 8px 12px; background: var(--bg-secondary); border: 1px solid var(--bg-tertiary); border-radius: 6px; color: var(--text-primary); font-size: 12px;">
           <option value="">选择预设...</option>
           <option value="burp">Burp Suite (127.0.0.1:8080)</option>
           <option value="fiddler">Fiddler (127.0.0.1:8888)</option>
@@ -215,11 +531,11 @@
 
       <div style="display: flex; gap: 8px;">
         <button id="proxy-apply-btn" class="btn-primary" style="flex: 1;">应用设置</button>
-        <button id="proxy-reset-btn" class="btn-primary" style="background: #6b7280;">重置</button>
+        <button id="proxy-reset-btn" class="btn-primary" style="background: var(--bg-tertiary);">重置</button>
       </div>
 
-      <div id="proxy-status" style="margin-top: 16px; padding: 12px; background: #1f2937; border-radius: 6px; display: none;">
-        <div style="font-size: 12px; color: #9ca3af;">当前状态: <span id="proxy-status-text" style="color: #4ade80;">已应用</span></div>
+      <div id="proxy-status" style="margin-top: 16px; padding: 12px; background: var(--bg-secondary); border-radius: 6px; display: none;">
+        <div style="font-size: 12px; color: var(--text-secondary);">当前状态: <span id="proxy-status-text" style="color: #4ade80;">已应用</span></div>
       </div>
     </div>
   </main>
